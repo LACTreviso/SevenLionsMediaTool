@@ -666,16 +666,16 @@ function bfrGeo(F,mw,mh,BW,BH){const rc=Math.max(BW/mw,BH/mh),zm=Math.min(BW/mw,
  let ox=BW/2-(F.x??.5)*dw,oy=BH/2-(F.y??.5)*dh;ox=dw>=BW?Math.min(0,Math.max(BW-dw,ox)):(BW-dw)/2;oy=dh>=BH?Math.min(0,Math.max(BH-dh,oy)):(BH-dh)/2;return{ox,oy,dw,dh,zm,z}}
 const BFBG=document.createElement("canvas");
 /* disegno della clip nel video finale: se non riempie tutto, dietro metto la clip stessa sfocata e scurita */
-function bfrDraw(x,c,m,mw,mh,BW,BH,lt){const q=segAt(c,lt),st=q.s+Math.min(Math.max(lt-q.o,0),q.d)*q.sp,g=bfrGeo(bfrAt(c,st),mw,mh,BW,BH);
+function bfrDraw0(x,c,m,mw,mh,BW,BH,lt){const q=segAt(c,lt),st=q.s+Math.min(Math.max(lt-q.o,0),q.d)*q.sp,g=bfrGeo(bfrAt(c,st),mw,mh,BW,BH);
  if(g.dw<BW-.5||g.dh<BH-.5){const bw=Math.max(6,Math.round(BW/28)),bh=Math.max(6,Math.round(BH/28));if(BFBG.width!==bw||BFBG.height!==bh){BFBG.width=bw;BFBG.height=bh}const b=BFBG.getContext("2d"),rs=Math.max(bw/mw,bh/mh);b.drawImage(m,(bw-mw*rs)/2,(bh-mh*rs)/2,mw*rs,mh*rs);
   x.save();x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(BFBG,0,0,BW,BH);x.fillStyle="rgba(0,0,0,.38)";x.fillRect(0,0,BW,BH);x.restore()}
  x.drawImage(m,g.ox,g.oy,g.dw,g.dh)}
 /* pannello nella scheda della clip */
-function bfrIn(c,i){const v=bfrV(i),mw=v&&v.videoWidth,mh=v&&v.videoHeight,[BW,BH]=bsz;if(!mw)return"";
+function bfrIn(c,i){const v=bfrV(i),mw=v&&v.videoWidth,mh=v&&v.videoHeight,[BW,BH]=bfrSz(c);if(!mw)return"";
  const F=c.fr||{},K=F.k||[],diff=Math.abs(Math.log(mw/mh/(BW/BH)))>.06,fmt=$("#bf").selectedOptions[0].text;
- if(!diff&&!K.length&&(F.z??1)===1&&(F.x??.5)===.5&&(F.y??.5)===.5&&!c._bfo)return`<button class="btn" data-bfo="${i}" style="margin-top:6px">🎯 Inquadratura (zoom e movimento)</button>`;
+ if(!diff&&!K.length&&(F.z??1)===1&&(F.x??.5)===.5&&(F.y??.5)===.5&&!c._bfo)return bfrRotUI(c,i,mw,mh)+`<button class="btn" data-bfo="${i}" style="margin-top:6px">🎯 Inquadratura (zoom e movimento)</button>`;
  const t=v.currentTime||0,g=bfrGeo(bfrAt(c,t),mw,mh,BW,BH),zm=g.zm,mid=Math.sqrt(zm),on=a=>Math.abs(g.z-a)<.015?" p":"",[cw,ch]=mw>=mh?[480,Math.round(480*mh/mw)]:[Math.round(360*mw/mh),360];
- return`<label>🎯 Inquadratura nel ${esc(fmt)}</label><small>${diff?`La clip è ${mw>mh?"orizzontale":"verticale"} e il video finale è ${esc(fmt)}: trascina il riquadro su quello che deve vedersi (la porta, l’azione…).`:"Trascina il riquadro per spostare l’inquadratura."}</small>
+ return bfrRotUI(c,i,mw,mh)+`<label>🎯 Inquadratura nel ${esc(fmt)}${c.rot?" (clip ruotata)":""}</label><small>${diff?`La clip è ${mw>mh?"orizzontale":"verticale"} e il video finale è ${esc(fmt)}: trascina il riquadro su quello che deve vedersi (la porta, l’azione…).`:"Trascina il riquadro per spostare l’inquadratura."}</small>
  <div class="bar" style="gap:6px;margin:6px 0"><button class="btn${on(1)}" data-bfz="${i}" data-v="1" title="Riempie tutto il video, taglia i lati">Riempi</button><button class="btn${on(mid)}" data-bfz="${i}" data-v="${mid}" title="Più campo visibile, con bande sfocate sopra e sotto">Via di mezzo</button><button class="btn${on(zm)}" data-bfz="${i}" data-v="${zm}" title="Tutta la clip, con bande sfocate">Intera</button></div>
  <canvas data-frc="${i}" width="${cw}" height="${ch}" style="display:block;max-width:100%;max-height:300px;margin:0 auto;border-radius:8px;background:#000;touch-action:none;cursor:grab"></canvas>
  <div class="bar" style="gap:8px;margin:6px 0 0;align-items:center"><span>Zoom</span><input type="range" data-bfr="${i}" min="${zm.toFixed(3)}" max="3" step=".01" value="${g.z.toFixed(3)}" style="flex:1"></div>
@@ -683,7 +683,7 @@ function bfrIn(c,i){const v=bfrV(i),mw=v&&v.videoWidth,mh=v&&v.videoHeight,[BW,B
  <small>${K.length?"Movimento attivo: porta la clip (sopra) a un altro momento e sposta il riquadro, il punto lo aggiungo da solo. Fra un punto e l’altro il riquadro scorre morbido.":"Per seguire l’azione: metti in pausa la clip dove inizia, premi “Aggiungi movimento”, poi vai avanti e sposta il riquadro dove serve."}</small>`}
 function bfrRe(i){const w=$(`#cl [data-bfw="${i}"]`),c=CL[i];if(!w||!c||c.k!=="c")return;{const v=bfrV(i);if(v&&v.readyState<2&&!v._bfn){v._bfn=1;v.preload="auto";if(v.readyState>=1)v.currentTime=Math.max(.01,v.currentTime)}}w.innerHTML=bfrIn(c,i);bfrPaint(i);setTimeout(()=>bfrPaint(i),250);setTimeout(()=>bfrPaint(i),900)}
 function bfrAll(){CL.forEach((c,i)=>{if(c.k==="c")bfrRe(i)})}
-function bfrPaint(i){const cv=bfrC(i),v=bfrV(i),c=CL[i];if(!cv||!v||!c||!v.videoWidth)return;const x=cv.getContext("2d"),W=cv.width,H=cv.height,[BW,BH]=bsz,g=bfrGeo(bfrAt(c,v.currentTime||0),v.videoWidth,v.videoHeight,BW,BH);
+function bfrPaint(i){const cv=bfrC(i),v=bfrV(i),c=CL[i];if(!cv||!v||!c||!v.videoWidth)return;const x=cv.getContext("2d"),W=cv.width,H=cv.height,[BW,BH]=bfrSz(c),g=bfrGeo(bfrAt(c,v.currentTime||0),v.videoWidth,v.videoHeight,BW,BH);
  try{x.drawImage(v,0,0,W,H)}catch(e){x.fillStyle="#000";x.fillRect(0,0,W,H)}
  const nx0=Math.max(0,-g.ox/g.dw),nx1=Math.min(1,(BW-g.ox)/g.dw),ny0=Math.max(0,-g.oy/g.dh),ny1=Math.min(1,(BH-g.oy)/g.dh),rx=nx0*W,ry=ny0*H,rw=(nx1-nx0)*W,rh=(ny1-ny0)*H;
  x.save();x.fillStyle="rgba(0,0,0,.58)";x.beginPath();x.rect(0,0,W,H);x.rect(rx,ry,rw,rh);x.fill("evenodd");x.strokeStyle=S.sty.ac||"#ff6a1a";x.lineWidth=2.5;x.strokeRect(rx+1.25,ry+1.25,rw-2.5,rh-2.5);
@@ -695,7 +695,7 @@ function bfrSet(i,p){const c=CL[i],v=bfrV(i);if(!c||!v)return;const F=c.fr=c.fr|
 let bfrQ=0;function bfrPrev(i){if(run||bfrQ)return;bfrQ=requestAnimationFrame(()=>{bfrQ=0;const c=CL[i],v=bfrV(i),o=L()[i];if(!c||!v||!o)return;const t=v.currentTime||0,sg=plan(c).sg,q=sg.find(q=>!q.rp&&t>=q.s&&t<=q.e)||sg[0];EDT=o.s+Math.min(o.d-.02,Math.max(0,q.o+(t-q.s)/q.sp));idle()})}
 let bfrD=null;
 $("#cl").addEventListener("pointerdown",e=>{const cv=e.target.closest("canvas[data-frc]");if(!cv||!cv._g)return;e.preventDefault();const i=+cv.dataset.frc,r=cv.getBoundingClientRect(),G=cv._g,px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
- const v=bfrV(i),c=CL[i],[BW,BH]=bsz,g=bfrGeo(bfrAt(c,v.currentTime||0),v.videoWidth,v.videoHeight,BW,BH);let cx=(BW/2-g.ox)/g.dw,cy=(BH/2-g.oy)/g.dh;
+ const v=bfrV(i),c=CL[i],[BW,BH]=bfrSz(c),g=bfrGeo(bfrAt(c,v.currentTime||0),v.videoWidth,v.videoHeight,BW,BH);let cx=(BW/2-g.ox)/g.dw,cy=(BH/2-g.oy)/g.dh;
  if(px<G.nx0||px>G.nx1||py<G.ny0||py>G.ny1){cx=px;cy=py;bfrSet(i,{x:cx,y:cy});bfrPaint(i);bfrPrev(i)}
  cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing";bfrD={i,cv,sx:e.clientX,sy:e.clientY,cx,cy,w:r.width,h:r.height}});
 $("#cl").addEventListener("pointermove",e=>{if(!bfrD||e.target!==bfrD.cv)return;const d=bfrD,x=Math.min(1,Math.max(0,d.cx+(e.clientX-d.sx)/d.w)),y=Math.min(1,Math.max(0,d.cy+(e.clientY-d.sy)/d.h));bfrSet(d.i,{x,y});bfrPaint(d.i);bfrPrev(d.i)});
@@ -2508,8 +2508,8 @@ async function peRun(o){const M=PE.M,v=M.v,a=M.a&&/^mp4a/.test(M.a.codec)?M.a:nu
    while(!err&&enc.encodeQueueSize>8)await peDq(enc);if(o.onp&&i%10===0)o.onp(Math.min(.995,ti/tot))}
   for(let i=0;i<na&&!err;i++){try{mux.addAudioChunkRaw(sil,"key",Math.round(i*af*1e6),Math.round(af*1e6),aF?{decoderConfig:{codec:a.codec,sampleRate:sr,numberOfChannels:a.ch,...(a.desc?{description:a.desc}:{})}}:undefined);aF=false}catch(e){err=e}}
   ob=Di;done=Di;lastKey=Di-2}
- for(const[s,e]of o.ranges){if(err||PEX&&PEX.cancel)break;R={s,e,ob,A:[],ai:0};
-  if(a){const i0=bs(a.pts,a.n,s-1e-4),i1=bs(a.pts,a.n,e-1e-4);for await(const q of mp4Samples(file,a,i0,i1))R.A.push({t:ob+Math.max(0,a.pts[q.i]-s),d:a.dur[q.i],data:q.data.slice()})}
+ const BPF=a&&peBpOn()?await peBpFrame(a):null;for(const[s,e]of o.ranges){if(err||PEX&&PEX.cancel)break;R={s,e,ob,A:[],ai:0};
+  if(a){const i0=bs(a.pts,a.n,s-1e-4),i1=bs(a.pts,a.n,e-1e-4);for await(const q of mp4Samples(file,a,i0,i1))R.A.push({t:ob+Math.max(0,a.pts[q.i]-s),d:a.dur[q.i],data:BPF&&peBpHit(a.pts[q.i],a.dur[q.i])?BPF:q.data.slice()})}
   const k=mp4KeyBefore(v,s);let K=k+1;while(K<v.n&&!(v.key[K]&&v.pts[K]>=e-1e-4))K++;
   for await(const q of mp4Samples(file,v,k,K)){if(err||PEX&&PEX.cancel)break;dec.decode(new EncodedVideoChunk({type:v.key[q.i]?"key":"delta",timestamp:Math.round(v.pts[q.i]*1e6),duration:Math.round(v.dur[q.i]*1e6),data:q.data}));
    while(!err&&(dec.decodeQueueSize>8||enc.encodeQueueSize>8))await peDq(dec.decodeQueueSize>8?dec:enc);if(o.onp)o.onp(Math.min(.995,done/tot))}
@@ -3887,6 +3887,74 @@ $("#ep_k").insertAdjacentHTML("beforeend",`<div id="cgtb" class="card" style="ma
 $("#captone").onchange=e=>{S.captone=+e.target.value;save();capt()};$("#capmod").onchange=e=>{S.capmod=e.target.value;save();capt()};
 $("#cgtc").onclick=()=>{const t=capEnt().filter(e=>e.h).map(e=>e.h).join("\n");if(!t)return;try{navigator.clipboard.writeText(t).then(()=>toast("Tag copiati"))}catch(e){toast("Copia non riuscita")}};
 {const s1=sync;sync=function(){const r=s1.apply(this,arguments);try{capBoxUI()}catch(e){}return r}}
+/* ---- Best of: clip orizzontale ruotata di 90° per riempire il 9:16 (con l'avviso "Ruota il telefono") ----
+   c.rot = 90 | -90 (0 = niente), c.rta = 0 per togliere l'avviso. Inquadratura e zoom lavorano sul formato ruotato. */
+function bfrSz(c){return c&&c.rot?[bsz[1],bsz[0]]:bsz}
+function bfrDraw(x,c,m,mw,mh,BW,BH,lt){if(!c.rot)return bfrDraw0(x,c,m,mw,mh,BW,BH,lt);
+ x.save();x.translate(BW/2,BH/2);x.rotate(c.rot*Math.PI/180);x.translate(-BH/2,-BW/2);bfrDraw0(x,c,m,mw,mh,BH,BW,lt);x.restore();if(c.rta!==0)bfrRotAlert(x,BW,BH,lt,c.rot)}
+function bfrRotAlert(x,BW,BH,lt,rot){const D=2.4;if(lt<0||lt>D)return;const k=Math.min(1,lt/.25,(D-lt)/.35);if(k<=0)return;
+ const u=Math.min(BW,BH)/720,cx=BW/2,cy=BH/2,pw=84*u,ph=150*u,p=Math.min(1,Math.max(0,(lt-.35)/.8)),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,F='"Inter Tight",system-ui,sans-serif';
+ x.save();x.globalAlpha=k;x.fillStyle="rgba(0,0,0,.62)";x.beginPath();x.roundRect(cx-210*u,cy-190*u,420*u,360*u,30*u);x.fill();
+ x.save();x.translate(cx,cy-45*u);x.strokeStyle="rgba(255,255,255,.55)";x.lineWidth=5*u;x.lineCap="round";const r=118*u,s0=rot<0?-Math.PI*.75:-Math.PI*.25,s1=s0+(rot<0?1:-1)*Math.PI*.5;x.beginPath();x.arc(0,0,r,Math.min(s0,s1),Math.max(s0,s1));x.stroke();
+ const ax=Math.cos(s1)*r,ay=Math.sin(s1)*r,t=s1+(rot<0?1:-1)*Math.PI/2;x.fillStyle="rgba(255,255,255,.55)";x.beginPath();x.moveTo(ax+Math.cos(t)*16*u,ay+Math.sin(t)*16*u);x.lineTo(ax+Math.cos(t+2.3)*14*u,ay+Math.sin(t+2.3)*14*u);x.lineTo(ax+Math.cos(t-2.3)*14*u,ay+Math.sin(t-2.3)*14*u);x.fill();
+ x.rotate(-e*rot*Math.PI/180);x.strokeStyle="#fff";x.lineWidth=7*u;x.beginPath();x.roundRect(-pw/2,-ph/2,pw,ph,16*u);x.stroke();x.fillStyle="#fff";x.beginPath();x.arc(0,ph/2-15*u,5*u,0,7);x.fill();x.fillRect(-14*u,-ph/2+11*u,28*u,4*u);x.restore();
+ x.fillStyle="#fff";x.textAlign="center";x.textBaseline="middle";x.font=`900 ${34*u}px ${F}`;x.fillText("RUOTA IL TELEFONO",cx,cy+120*u,380*u);x.restore()}
+function bfrRotUI(c,i,mw,mh){if(!mw)return"";const lnd=mw>mh,out=bsz[0]>bsz[1];if(lnd===out&&!c.rot)return"";
+ return`<div class="bar" style="gap:6px;margin:6px 0;align-items:center"><button class="btn${c.rot?" p":""}" data-bfrot="${i}" title="Ruoto la clip di 90° così riempie tutto il video senza bande; chi guarda gira il telefono">${!c.rot?"↻ Ruota 90° (riempie tutto)":c.rot===90?"↺ Ruota dall’altra parte":"✕ Togli rotazione"}</button>${c.rot?`<label style="display:inline-flex;gap:6px;align-items:center;margin:0;color:var(--fg)"><input type="checkbox" data-bfra="${i}"${c.rta!==0?" checked":""}> Avviso «Ruota il telefono»</label>`:""}</div>`}
+$("#cl").addEventListener("click",e=>{const b=e.target.closest("[data-bfrot]");if(!b)return;e.stopPropagation();const i=+b.dataset.bfrot,c=CL[i];if(!c)return;c.rot=!c.rot?90:c.rot===90?-90:0;c.fr={};if(typeof bfrRe==="function")bfrRe(i);if(!run)idle()},true);
+$("#cl").addEventListener("change",e=>{const t=e.target;if(t.dataset.bfra==null)return;const c=CL[+t.dataset.bfra];if(c){c.rta=t.checked?1:0;if(!run)idle()}});
+/* ---- Beep su parolacce e bestemmie ----
+   Best of: c.bp = [{s,e}] secondi nella clip originale. Edit podcast: P.bp = [{a,b}] secondi nel video, valgono anche per le clip. */
+const BPF0=1000;let BOBP=null;
+function bpBoUI(c,i){if(c.k!=="c")return"";const B=c.bp||[];return`<div class="sub" style="margin-top:10px"><label>🔇 Beep su parolacce e bestemmie${B.length?" · "+B.length:""}</label><small>Metti in pausa la clip qui sopra sulla parola e premi “+ Beep qui”: l’audio lì diventa un beep (anche nel video esportato).</small>
+ ${B.map((b,j)=>`<div class="bar" style="margin:4px 0 0;gap:6px;align-items:center"><button class="btn" data-bpj="${i}:${j}" style="padding:3px 9px;min-height:0">▶ ${b.s.toFixed(1).replace(".",",")} s</button><span class="hint" style="margin:0">durata</span><input type="number" min=".2" max="5" step=".1" value="${(b.e-b.s).toFixed(1)}" data-bpd="${i}:${j}" style="width:70px"><button class="btn" data-bpm="${i}:${j}" title="0,1 s prima" style="padding:3px 9px;min-height:0">−</button><button class="btn" data-bpp="${i}:${j}" title="0,1 s dopo" style="padding:3px 9px;min-height:0">+</button><button class="btn" data-bpx="${i}:${j}" style="padding:3px 9px;min-height:0">×</button></div>`).join("")}
+ <div class="bar" style="margin:6px 0 0"><button class="btn" data-bpa="${i}">+ Beep qui</button></div></div>`}
+{const e0=efUI2;efUI2=function(c,i){return e0.apply(this,arguments)+bpBoUI(c,i)}}
+$("#cl").addEventListener("click",e=>{const b=e.target.closest("[data-bpa],[data-bpj],[data-bpm],[data-bpp],[data-bpx]");if(!b)return;e.stopPropagation();const d=b.dataset;
+ if(d.bpa!=null){const i=+d.bpa,c=CL[i],v=$(`[data-vi="${i}"]`);if(!c||!v)return;const t=+v.currentTime.toFixed(2);(c.bp=c.bp||[]).push({s:Math.max(0,+(t-.1).toFixed(2)),e:+(t+.7).toFixed(2)});c.bp.sort((x,y)=>x.s-y.s);renderB();toast("Beep a "+t.toFixed(1).replace(".",",")+" s");return}
+ const[i,j]=(d.bpj||d.bpm||d.bpp||d.bpx).split(":").map(Number),c=CL[i],B=c&&c.bp&&c.bp[j];if(!B)return;
+ if(d.bpj!=null){const v=$(`[data-vi="${i}"]`);if(v){v.currentTime=Math.max(0,B.s-.4);v.play();setTimeout(()=>v.pause(),Math.round((B.e-B.s+.8)*1000))}return}
+ if(d.bpx!=null)c.bp.splice(j,1);else{const k=d.bpm!=null?-.1:.1;B.s=+Math.max(0,B.s+k).toFixed(2);B.e=+(B.e+k).toFixed(2)}renderB()},true);
+$("#cl").addEventListener("change",e=>{const t=e.target;if(t.dataset.bpd==null)return;const[i,j]=t.dataset.bpd.split(":").map(Number),B=CL[i]&&CL[i].bp&&CL[i].bp[j];if(!B)return;B.e=+(B.s+Math.max(.2,Math.min(5,+t.value||.7))).toFixed(2);renderB()},true);
+/* audio del Best of: ogni clip passa da un volume (che va a zero sul beep) e c'è un tono da 1 kHz che si accende al suo posto */
+{const rm=runM;runM=function(ex){const r=rm.apply(this,arguments);try{if(ac&&adst){CL.forEach(c=>{if(c.k!=="c"||!c._s)return;c._g=c._g||ac.createGain();c._s.disconnect();c._g.disconnect();c._s.connect(c._g);c._g.gain.value=1;c._g.connect(adst);if(!ex)c._g.connect(ac.destination)});
+  if(!BOBP){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=BPF0;g.gain.value=0;o.connect(g);o.start();BOBP={o,g}}BOBP.g.disconnect();BOBP.g.gain.value=0;BOBP.g.connect(adst);if(!ex)BOBP.g.connect(ac.destination)}}catch(e){console.warn("beep",e)}return r}}
+{const f0=frame;frame=function(t,still){const r=f0.apply(this,arguments);if(run&&BOBP){let on=false;CL.forEach(c=>{if(c.k!=="c"||!c._g)return;const ct=c.el.currentTime,ib=!!c._on&&!c.el.muted&&(c.bp||[]).some(b=>ct>=b.s&&ct<b.e);c._g.gain.value=ib?0:1;if(ib)on=true});BOBP.g.gain.value=on?.2:0}return r}}
+{const s0=stopM;stopM=function(){const r=s0.apply(this,arguments);if(BOBP)BOBP.g.gain.value=0;CL.forEach(c=>{if(c._g)c._g.gain.value=1});return r}}
+/* ---- Edit podcast: beep nel video completo e nelle clip ---- */
+PEHK.push("bp");
+const PEBF={};
+/* un pacchetto AAC con il beep, codificato una volta con lo stesso formato dell'audio originale; se il browser non sa codificare AAC uso il silenzio */
+async function peBpFrame(a){const sr=a.asr||a.sr,ch=a.ch,k=a.codec+"|"+sr+"|"+ch;if(k in PEBF)return PEBF[k];let fr=null,beep=false;
+ try{if(window.AudioEncoder&&/^mp4a\.40\.2$/i.test(a.codec||"")){const cfg={codec:"mp4a.40.2",sampleRate:sr,numberOfChannels:ch,bitrate:128000};if((await AudioEncoder.isConfigSupported(cfg)).supported){const out=[],enc=new AudioEncoder({output:c=>{const b=new Uint8Array(c.byteLength);c.copyTo(b);out.push(b)},error:()=>{}});enc.configure(cfg);
+   const f=sr/1024*Math.max(1,Math.round(BPF0/(sr/1024))),N=1024*48,d=new Float32Array(N*ch);for(let q=0;q<ch;q++)for(let i=0;i<N;i++)d[q*N+i]=.28*Math.sin(2*Math.PI*f*i/sr);
+   enc.encode(new AudioData({format:"f32-planar",sampleRate:sr,numberOfFrames:N,numberOfChannels:ch,timestamp:0,data:d}));await enc.flush();enc.close();if(out.length>30){fr=out[24];beep=true}}}}catch(e){console.warn("beep aac",e)}
+ if(!fr)fr=peSil(a);PEBF[k]=fr;if(fr&&!beep)toast("Il browser non sa creare il beep in AAC: nei tratti segnati metto il silenzio");return fr}
+const peBpOn=()=>{const P=peP();return!!(P&&P.bp&&P.bp.length)},peBpHit=(t,d)=>{const P=peP();return!!(P&&(P.bp||[]).some(b=>t<b.b&&t+d>b.a))};
+function peBpUI(cl){const P=peP();if(!P)return"";const L=(P.bp||[]).map((b,i)=>[b,i]).filter(([b])=>!cl||(b.b>cl.a&&b.a<cl.b)),hs=(P.sub||[]).length;
+ return`<div class="card" style="margin:10px 0 0"><b>🔇 Beep su parolacce e bestemmie${L.length?" · "+L.length:""}</b><small>Metti in pausa sulla parola e premi “+ Beep qui”: nel video esportato al suo posto c’è un beep. ${cl?"Valgono anche per il video completo.":"Valgono anche per le clip."}</small>
+ ${L.map(([b,i])=>`<div class="bar" style="margin:4px 0 0;gap:6px;align-items:center"><button class="btn pbx" data-pebpj="${i}">▶ ${peTf(b.a,1)}</button><span class="hint" style="margin:0">durata</span><input type="number" min=".2" max="5" step=".1" value="${(b.b-b.a).toFixed(1)}" data-pebpd="${i}" style="width:68px"><button class="btn pbx" data-pebpm="${i}" title="0,1 s prima">−</button><button class="btn pbx" data-pebpp="${i}" title="0,1 s dopo">+</button><button class="btn pbx" data-pebpx="${i}" aria-label="Togli">×</button></div>`).join("")}
+ <div class="bar" style="margin:8px 0 0;gap:6px"><button class="btn pbx p" data-pebpa>+ Beep qui (${peTf(peV().currentTime,1)})</button>${hs?`<button class="btn pbx" data-pebpf title="Cerco nei sottotitoli le bestemmie più comuni e metto il beep (controlla sempre ascoltando)">🔎 Cerca nei sottotitoli</button>`:""}</div></div>`}
+{const s0=peSide;peSide=function(){const r=s0.apply(this,arguments);try{if(PE.tab==="cut"){const el=$("#pesb");if(el)el.insertAdjacentHTML("beforeend",peBpUI(null))}}catch(e){}return r}}
+{const e1=peEsUI;peEsUI=function(){const cl=peClipCur();return e1.apply(this,arguments)+(cl&&cl!==PE.tc?peBpUI(cl):"")}}
+/* bestemmie e parolacce più comuni nei sottotitoli (parola sacra + insulto, anche attaccate) */
+const PEBA=/^(dio|di[oò]|iddio|madonna|cristo|ges[uù]|gesucristo|signore|maria)$/,PEBB=/^(porc[oa]|cane|boia|bestia|maial[ea]|ladr[oa]|merda|putt?ana|troia|zoccola|cagna|infame|bastard[oa]|schifos[oa]|serpente|lurid[oa])$/,PEBC=/^(porcodio|porcadio|diocane|dioporco|dioboia|diobestia|diomaiale|dioladro|porcamadonna|madonnaputtana|madonnatroia|porcamaria|cristodio|mannaggiadio)$/;
+function peBpFind(){const P=peP();if(!P||typeof peSbPhr!=="function")return 0;const off=(typeof peSbO==="function"?peSbO().off:0)||0,W=peSbPhr().flatMap(p=>p.w).map(w=>({...w,n:String(w.t).toLowerCase().normalize("NFC").replace(/[^a-zàèéìòù]/g,"")})),R=[];
+ W.forEach((w,i)=>{const n=W[i+1];if(PEBC.test(w.n))R.push([w.a,w.b]);else if(n&&((PEBA.test(w.n)&&PEBB.test(n.n))||(PEBB.test(w.n)&&PEBA.test(n.n))))R.push([w.a,n.b])});
+ let k=0;peDo(()=>{P.bp=P.bp||[];R.forEach(([a,b])=>{a=Math.max(0,a+off-.08);b=b+off+.08;if(!P.bp.some(q=>q.a<b&&q.b>a)){P.bp.push({a:+a.toFixed(2),b:+b.toFixed(2)});k++}});P.bp.sort((x,y)=>x.a-y.a)});return k}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-pebpa],[data-pebpf],[data-pebpj],[data-pebpm],[data-pebpp],[data-pebpx]");if(!b||!b.closest("#e"))return;const P=peP();if(!P)return;const d=b.dataset;
+ if(d.pebpa!=null){const t=peV().currentTime;peDo(()=>{(P.bp=P.bp||[]).push({a:+Math.max(0,t-.1).toFixed(2),b:+(t+.7).toFixed(2)});P.bp.sort((x,y)=>x.a-y.a)});toast("Beep a "+peTf(t,1));return}
+ if(d.pebpf!=null){const k=peBpFind();toast(k?k+(k===1?" bestemmia trovata: ascolta e controlla":" bestemmie trovate: ascolta e controlla"):"Nei sottotitoli non ne trovo (trascrivi prima le clip, poi ricontrolla ascoltando)");return}
+ const i=+(d.pebpj??d.pebpm??d.pebpp??d.pebpx),B=(P.bp||[])[i];if(!B)return;
+ if(d.pebpj!=null){peSeek(Math.max(0,B.a-.6));peV().play();return}
+ peDo(()=>{if(d.pebpx!=null)P.bp.splice(i,1);else{const k=d.pebpm!=null?-.1:.1;B.a=+Math.max(0,B.a+k).toFixed(2);B.b=+(B.b+k).toFixed(2)}})});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.pebpd==null||!t.closest("#e"))return;const P=peP(),B=P&&(P.bp||[])[+t.dataset.pebpd];if(!B)return;peDo(()=>{B.b=+(B.a+Math.max(.2,Math.min(5,+t.value||.7))).toFixed(2)})});
+/* anteprima: mentre il video va, sui tratti segnati tolgo l'audio e suono il beep */
+let PEBPR=0,PEBPM=0,PEBPA=null;
+function peBpTone(on){try{if(!PEBPA){const ac2=new AudioContext(),o=ac2.createOscillator(),g=ac2.createGain();o.frequency.value=BPF0;g.gain.value=0;o.connect(g);g.connect(ac2.destination);o.start();PEBPA={ac:ac2,g}}if(on)PEBPA.ac.resume();PEBPA.g.gain.value=on?.22:0}catch(e){}}
+function peBpSet(on){const v=peV();if(on===!!PEBPM)return;PEBPM=on?1:0;if(v){if(on){v._bpm=v.muted;v.muted=true}else if(v._bpm!==undefined){v.muted=v._bpm;delete v._bpm}}peBpTone(on)}
+function peBpTick(){const v=peV(),P=peP();if(!v||v.paused||!P){peBpSet(false);PEBPR=0;return}const t=v.currentTime;peBpSet((P.bp||[]).some(b=>t>=b.a&&t<b.b));PEBPR=requestAnimationFrame(peBpTick)}
+document.addEventListener("play",e=>{if(e.target===peV()&&!PEBPR&&peBpOn())PEBPR=requestAnimationFrame(peBpTick)},true);
 [kApply,TBU,renderK,week,tipi,sty,()=>renderGt(),renderTW,()=>sync(true),renderB,renderGal,renderCP,draw,cm].forEach(f=>{try{f()}catch(e){console.error("avvio:",e)}});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
