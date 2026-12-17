@@ -376,6 +376,13 @@ html{scroll-padding-top:calc(var(--navh,0px) + 8px)}
 button.wwarn{background:none;border:0;padding:0;text-align:left;cursor:pointer;text-decoration:underline;font-family:inherit}
 #ltfr{width:390px;max-width:100%;height:min(80vh,860px);border:1px solid var(--line);border-radius:12px;background:#000;display:block}@media(max-width:800px){#ltfr{height:44vh}}
 .ltg{margin-bottom:8px}.ltg>summary{cursor:pointer;padding:4px 0}.ltk{display:flex!important;align-items:center;gap:8px;color:var(--fg)}.ltr{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}.ltr input[data-l],.ltr select{margin-top:4px}
+#twgs{margin-bottom:10px}#twgs .bar{margin:8px 0 0;gap:6px;align-items:center;flex-wrap:wrap}#twgs select{width:auto;min-width:220px;flex:1}#twgs .hint{margin-top:6px}
+.twrw input.tif{box-shadow:inset 4px 0 0 #ff8a1f}
+.tiec{margin-top:12px}.tiel{display:flex;gap:8px;align-items:center;color:var(--fg);margin-top:8px}
+.tierk{margin-top:8px}.tier{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+.tier small{grid-column:2/-1;color:var(--mut)}.tier.in b::after{content:" ✓";color:#4ade80}.tiebd{white-space:nowrap;font-weight:700;color:#ffb347}
+#toed{margin-bottom:8px}#tomsl{margin-top:10px}.tomlist{margin-top:8px;max-height:340px;overflow:auto}
+.tomr{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line);color:var(--fg)}.tomr input{margin-top:3px}.tomr small{display:block;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -955,9 +962,9 @@ const defLy=T=>{const T0=T;T=BS(T);const a=[];if(T==="st")a.push({id:"stars",k:"
  if(T==="mc"){const[W,H]=S.sty.fmt.split("x").map(Number),cg=(S.cg||[]).find(c=>c.id===T0),b=BAND();a.unshift(b,...MCL(b,W,H,cg&&cg.ft))}return[...a,...TL()]};
 const TL=()=>[{id:"tt",k:"tt",nm:"Titolo",x:null,y:null,s:1,o:100,c:"",b:0},{id:"ts",k:"ts",nm:"Sottotitolo",x:null,y:null,s:1,o:100,c:"",b:0}],BAND=()=>({id:"band",k:"band",nm:"Fascia loghi",x:.5,y:.735,s:.84,h:.176,r:18,o:90,c:"",b:1});
 const LY=()=>S.ly[gT()]||(S.ly[gT()]=lpDef(gT())||defLy(gT())),SELL=()=>LY().find(q=>q.id===SEL),rd=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;draw()})};
-const snap=()=>JSON.stringify({sty:S.sty,ly:S.ly,tw2:S.tw2,tos:S.tos,twx:S.twx,twk:S.twk,pc:S.pc,tf:S.tf,twv:S.twv,mt:S.mt,gh:$("#gh").value,gs:$("#gs").value,T:gT()});
+const snap=()=>JSON.stringify({sty:S.sty,ly:S.ly,tw2:S.tw2,tos:S.tos,tow:S.tow,toe:S.toe,twx:S.twx,twk:S.twk,pc:S.pc,tf:S.tf,twv:S.twv,mt:S.mt,gh:$("#gh").value,gs:$("#gs").value,T:gT()});
 const cm=()=>{const s=snap();if(s===hist[hi])return;hist=hist.slice(0,hi+1);hist.push(s);if(hist.length>80)hist.shift();hi=hist.length-1};
-function rest(s){const o=JSON.parse(s);Object.assign(S,{sty:o.sty,ly:o.ly,tw2:o.tw2,tos:o.tos||S.tos,twx:o.twx||[],twk:o.twk,pc:o.pc,tf:o.tf,twv:o.twv,mt:o.mt});$("#gt").value=o.T;$("#gh").value=o.gh;$("#gs").value=o.gs;sty();sync(false);renderTW();save();draw()}
+function rest(s){const o=JSON.parse(s);Object.assign(S,{sty:o.sty,ly:o.ly,tw2:o.tw2,tos:o.tos||S.tos,tow:o.tow||S.tow,toe:o.toe,twx:o.twx||[],twk:o.twk,pc:o.pc,tf:o.tf,twv:o.twv,mt:o.mt});$("#gt").value=o.T;$("#gh").value=o.gh;$("#gs").value=o.gs;sty();sync(false);renderTW();save();draw()}
 const undo=()=>{if(hi>0)rest(hist[--hi])},redo=()=>{if(hi<hist.length-1)rest(hist[++hi])};
 function lg(l){return lgSt(lgK(),l)}
 function drawLy(x,W,H,b,st){LY().forEach(l=>{if(l.k==="stars"||l.k==="tt"||l.k==="ts"||l.k==="tab"||!!l.b!==!!b)return;x.save();x.globalAlpha=l.o/100;let bx;
@@ -1557,7 +1564,7 @@ function cdSave(nw){const cu=!!(S.cdz&&S.cdz[CDK]);let id=CDK;if(nw||!cu){const 
  CDK=id;CDE=id;CDD=0;fcOpts();cdUI();cdPrev();renderTW();if(CDTOS||CDPL&&CDPL.a==="tos")tosUI();save();draw();cm();toast(CDPL?"Carta speciale salvata e assegnata al giocatore":"Carta salvata: la trovi in “Stile delle carte”")}
 $("#cde").addEventListener("click",e=>{if(e.target.id==="cde")return cdClose();const b=e.target.closest("[data-ce]");if(!b)return;const a=b.dataset.ce;
  if(a==="x")cdClose();else if(a==="s")cdSave(0);else if(a==="n")cdSave(1);else if(a==="r"){cdLoad(CDK)}else if(a==="i"){cdSet("bgimg","");cdUI()}
- else if(a==="d"){if(!confirm("Eliminare la carta “"+fcNm(CDK)+"”?"))return;delete S.cdz[CDK];const t=TWK();S.twk={...t,cs:t.cs===CDK?"totw":t.cs,mvs:t.mvs===CDK?"mvp":t.mvs};if(S.tos&&S.tos.cs===CDK)S.tos.cs="tots";[...(S.tw2||[]),...(S.twx||[]),...((S.tos||{}).p||[])].forEach(q=>{if(q&&q.cs===CDK)delete q.cs});fcOpts();cdLoad(CDTOS?"tots":"totw");renderTW();if(CDTOS)tosUI();save();draw()}});
+ else if(a==="d"){if(!confirm("Eliminare la carta “"+fcNm(CDK)+"”?"))return;delete S.cdz[CDK];const t=TWK();S.twk={...t,cs:t.cs===CDK?"totw":t.cs,mvs:t.mvs===CDK?"mvp":t.mvs};if(S.tos&&S.tos.cs===CDK)S.tos.cs="tots";if(S.tow&&S.tow.cs===CDK)S.tow.cs="ice";[...(S.tw2||[]),...(S.twx||[]),...((S.tos||{}).p||[]),...((S.tow||{}).p||[])].forEach(q=>{if(q&&q.cs===CDK)delete q.cs});fcOpts();cdLoad(CDTOS?"tots":"totw");renderTW();if(CDTOS)tosUI();save();draw()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#cde").classList.contains("on"))cdClose()});
 $("#twce").onclick=()=>{CDTOS=0;CDPL=null;cdLoad(TWK().cs);$("#cde").classList.add("on")};
 /* ---- ruoli dei giocatori memorizzati: il sito non li pubblica, li ricordo io ---- */
@@ -3702,7 +3709,7 @@ function gwCapt(T){const o=gwO(),g=gwG(),w=gwWr(g),R=gwRank(w);if(T==="gwa")retu
    per quelle riapro il tipo giusto (lo riconosco dal titolo) con i dati di adesso. */
 let GEDIT=null;
 function gSnapO(full){const T=gT(),B=BS(T),o={v:1,T,B,gh:$("#gh").value,gs:$("#gs").value,sty:S.sty,ly:S.ly&&S.ly[T]||null,tq:TQ?gqCur():""};
- if(full||B==="tw"||B==="tos")["tw2","twx","twk","tf","twv","twb","tos"].forEach(k=>{if(S[k]!==undefined)o[k]=S[k]});
+ if(full||B==="tw"||B==="tos")["tw2","twx","twk","tf","twv","twb","tos","tow","toe","tosi"].forEach(k=>{if(S[k]!==undefined)o[k]=S[k]});
  if(full||B==="mc")o.mt=S.mt;if(B==="bo")o.rows=S[T]||"";if(full||B==="an"||B==="qo")o.an=S.an;
  return o}
 function gSnapS(){try{return JSON.stringify(gSnapO())}catch(e){return""}}
@@ -3710,7 +3717,7 @@ const gClone=v=>v==null?v:JSON.parse(JSON.stringify(v));
 function gApply(o){if(o.tq&&!gqExt()){go("q");if(o.tq!==gqCur())gqSwitch(o.tq)}else go(o.tq?"q":"g");
  const has=[...$("#gt").options].some(op=>op.value===o.T),T=has?o.T:o.B;$("#gt").value=T;
  if(o.sty)S.sty={...S.sty,...gClone(o.sty)};if(o.ly){S.ly=S.ly||{};S.ly[T]=gClone(o.ly)}
- ["tw2","twx","twk","tf","twv","twb","tos","mt","an"].forEach(k=>{if(o[k]!==undefined)S[k]=gClone(o[k])});if(o.rows!=null)S[T]=o.rows;
+ ["tw2","twx","twk","tf","twv","twb","tos","tow","toe","tosi","mt","an"].forEach(k=>{if(o[k]!==undefined)S[k]=gClone(o[k])});if(o.rows!=null)S[T]=o.rows;
  SEL=null;PC={};sty();sync(false);$("#gh").value=o.gh||"";$("#gs").value=o.gs||"";if(typeof renderTW==="function")renderTW();save();draw();cm()}
 /* grafiche salvate prima: riconosco il tipo dal titolo */
 function gGuess(n){const k=s=>String(s||"").replace(/\|/g," ").replace(/\s+/g," ").trim().toLowerCase(),want=k(n);let best=null;
@@ -3860,7 +3867,7 @@ function capSpec(m,x){const g=S.gs;x=x||{};
  return null}
 function capFeat(k,x){const pl=[],tm=[],mt=()=>{const o=[];(typeof kMvpM==="function"?kMvpM():[]).forEach(r=>o.push(r.h,r.a));parseRes(S.res||"").forEach(r=>o.push(r.hn,r.an));return o};x=x||{};
  if(k==="cl")(S.cl||[]).slice(0,3).forEach(e=>tm.push(e.n));else if(k==="mar")(S.mar||[]).slice(0,3).forEach(e=>pl.push({n:e.n,sq:e.sq}));
- else if(k==="tw")(S.tw2||[]).filter(p=>p.n).forEach(p=>pl.push({n:p.f||p.n,sq:p.t}));else if(k==="tos")((S.tos||{}).p||[]).filter(p=>p&&p.n).forEach(p=>pl.push({n:p.f||p.n,sq:p.t}));
+ else if(k==="tw")(S.tw2||[]).filter(p=>p.n).forEach(p=>pl.push({n:p.f||p.n,sq:p.t}));else if(k==="tos")(tosS().p||[]).filter(p=>p&&p.n).forEach(p=>pl.push({n:p.f||p.n,sq:p.t}));
  else if(k==="mvc")mvcL().forEach(e=>pl.push({n:e.n,sq:e.sq}));else if(k==="mc")tm.push(S.mt.h,S.mt.a);
  else if(k==="bo"){const T0=x.T0||$("#gt").value,kk=BS(T0)==="bo"?T0:"bo";rows(S[kk]||"").filter(a=>a[0]&&a[0]!=="Nome Cognome").forEach(a=>{if(a[1]&&a[1]!=="Squadra"){pl.push({n:a[0],sq:a[1]})}})}
  else if(k==="pod"){const c=x.c?x:capPodCtx();c.G.forEach(g=>{if(g.n)pl.push({n:g.n,sq:g.sq});else if(g.sq)tm.push(g.sq)})}
@@ -3955,6 +3962,176 @@ function peBpTone(on){try{if(!PEBPA){const ac2=new AudioContext(),o=ac2.createOs
 function peBpSet(on){const v=peV();if(on===!!PEBPM)return;PEBPM=on?1:0;if(v){if(on){v._bpm=v.muted;v.muted=true}else if(v._bpm!==undefined){v.muted=v._bpm;delete v._bpm}}peBpTone(on)}
 function peBpTick(){const v=peV(),P=peP();if(!v||v.paused||!P){peBpSet(false);PEBPR=0;return}const t=v.currentTime;peBpSet((P.bp||[]).some(b=>t>=b.a&&t<b.b));PEBPR=requestAnimationFrame(peBpTick)}
 document.addEventListener("play",e=>{if(e.target===peV()&&!PEBPR&&peBpOn())PEBPR=requestAnimationFrame(peBpTick)},true);
+/* ===== Team of the week: giornate passate (con i recuperi), carta IN FORM, Team of the winter, slide 2 MOMENTS ===== */
+FCS.inform={n:"IN FORM",a:"#ff9a3c",b:"#2a0800",ang:32,bd:"#ffd38a",tx:"#fff3e0",mu:"#ffd2a6",ln:"#ffb347",rays:140,bw:6};
+FCS.moments={n:"MOMENTS",a:"#8b5cf6",b:"#070b24",ang:24,bd:"#a5f3fc",tx:"#ffffff",mu:"#d5ecff",ln:"#67e8f9",rays:150,bw:6};
+let TWSH="";
+/* --- archivio e IN FORM --- */
+function twIn(g,q){const a=(S.twa||{})[g];return!!(a&&q&&q.n&&(a.p||[]).some(e=>tosSame(q,e)))}
+function twInCur(q){const A=S.twv==="k"?(S.twx||[]):(S.tw2||[]);return A.some(p=>p&&p.n&&tosSame(q,{n:p.n,f:p.f,t:p.t}))}
+/* giornate di fila nel TOTW, compresa la giornata g (che deve contenerlo) */
+function twStreak(q,g){if(!q||!q.n||!g)return 0;let k=1;for(let h=g-1;h>0&&twIn(h,q);h--)k++;return k}
+function twIFn(q){if(TWK().ifc===0||!q||!q.n||!S.gs)return 0;if(!twInCur(q)&&!twIn(S.gs,q))return 0;const k=twStreak(q,S.gs);return k>=2?k:0}
+{const f0=fcData;fcData=function(q){const r=f0.apply(this,arguments);try{const k=twIFn(q);if(k)r.ifm=k}catch(e){}return r}}
+/* pillole sotto il nome: IN FORM, MVP/IF conquistati (Team of the winter), MOMENTS */
+function tiePills(x,X,Y,w,p,sk){const L=[],cor=p.ifm>=2&&p.mv&&TWK().mv;if(p.ifm>=2&&!cor)L.push([p.ifm>2?"▲ IN FORM ×"+p.ifm:"▲ IN FORM","if"]);if(p.wmv)L.push([p.wmv>1?"★ MVP ×"+p.wmv:"★ MVP","mvp"]);if(p.wif)L.push([p.wif>1?"▲ IN FORM ×"+p.wif:"▲ IN FORM","if"]);if(p.mom)L.push(["MOMENTS","mom"]);if(!L.length&&!cor)return;
+ const own=typeof sk==="object",K=own?sk:fcSt(p.ck&&fcKeys().includes(p.ck)?p.ck:p.mv&&TWK().mv?(TWK().mvs||"mvp"):sk),b0=w/(K.wd||1),h=b0*K.ar,u=b0/300,F='"Inter Tight",system-ui,sans-serif',ms=K.ms>0?K.ms:1,pg=30*u*ms,gap=6*u;
+ let ty=Y+h*K.ny;if(p.t&&K.ts>0)ty+=K.ts*u*1.35;let py=Math.max(Y+h*.838,ty+8*u);if(p.mv&&K.ms>0)py-=34*u*K.ms+6*u;
+ if(cor){const r=w*.11,cx=X+w*.84,cy=Y+h*.1,g=x.createLinearGradient(cx,cy-r,cx,cy+r);x.save();g.addColorStop(0,"#ffe1a8");g.addColorStop(.5,"#ff9a3c");g.addColorStop(1,"#c2410c");x.shadowColor="rgba(0,0,0,.4)";x.shadowBlur=8*u;x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.shadowColor="transparent";x.strokeStyle="#fff3e0";x.lineWidth=2*u;x.stroke();x.fillStyle="#2b0a00";x.textAlign="center";x.textBaseline="middle";x.font=`800 ${r*.38}px ${F}`;x.fillText("▲",cx,cy-r*.42);x.font=`800 ${r*.6}px ${F}`;x.fillText(p.ifm>2?"IF"+p.ifm:"IF",cx,cy+r*.18,r*1.7);x.restore();if(!L.length)return}
+ const C={if:["#ffe1a8","#ff9a3c","#c2410c","#2b0a00"],mom:["#cffafe","#38bdf8","#6d28d9","#ffffff"],mvp:["#fff1b0","#f5c542","#c98d06","#3b2a00"]};
+ x.save();x.font=`800 ${pg*.6}px ${F}`;const ws=L.map(([t])=>x.measureText(t).width+pg*1.1),tot=ws.reduce((a,b)=>a+b,0)+gap*(L.length-1),sc=Math.min(1,w*.92/tot);
+ x.translate(X+w/2,py);x.scale(sc,sc);let cx=-tot/2;x.textAlign="center";x.textBaseline="alphabetic";
+ L.forEach(([t,k],i)=>{const c=C[k],pw=ws[i],g=x.createLinearGradient(0,0,0,pg);g.addColorStop(0,c[0]);g.addColorStop(.5,c[1]);g.addColorStop(1,c[2]);x.save();x.shadowColor="rgba(0,0,0,.35)";x.shadowBlur=8*u;x.fillStyle=g;x.beginPath();x.roundRect(cx,0,pw,pg,pg/2.6);x.fill();x.restore();x.fillStyle=c[3];x.fillText(t,cx+pw/2,pg*.7);cx+=pw+gap});x.restore()}
+{const f0=fcDraw;fcDraw=function(x,X,Y,w,p,sk){let q=p;if(p&&p.ifm>=2&&!p.ck&&!(p.mv&&TWK().mv)&&typeof sk!=="object"){const k=TWK().ifs||"inform";if(fcKeys().includes(k))q={...p,ck:k}}const r=f0.call(this,x,X,Y,w,q,sk);try{if(q)tiePills(x,X,Y,w,q,sk)}catch(e){console.warn("pillole",e)}return r}}
+/* campetto con icone semplici: bollino IF a sinistra */
+{const f0=twBadge;twBadge=function(x,q,px,py,cw,ch,s,F){f0.apply(this,arguments);try{const k=twIFn(q);if(!k)return;const r=18*s,cx=px-cw/2,cy=py+ch*.18,g=x.createLinearGradient(cx,cy-r,cx,cy+r);x.save();g.addColorStop(0,"#ffd08a");g.addColorStop(1,"#c2410c");x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.strokeStyle="#5a1a00";x.lineWidth=1.6*s;x.stroke();x.fillStyle="#2b0a00";x.textAlign="center";x.textBaseline="middle";x.font=`800 ${r*.36}px ${F}`;x.fillText("▲",cx,cy-r*.42);x.font=`800 ${r*.62}px ${F}`;x.fillText(k>2?"IF"+k:"IF",cx,cy+r*.16,r*1.7);x.restore()}catch(e){}}}
+{const f0=fcOpts;fcOpts=function(){f0.apply(this,arguments);const s=$("#twis");if(s){const v=TWK().ifs||"inform";s.innerHTML=fcKeys().map(k=>`<option value="${k}"${k===v?" selected":""}>${esc(fcNm(k))}${S.cdz&&S.cdz[k]?" ✎":""}</option>`).join("")}}}
+/* --- formazione per giornata: ogni giornata tiene la sua --- */
+function twsGL(){const s=new Set([...kGL(),...Object.keys(S.twa||{}).map(Number),...(S.cal||[]).filter(r=>kRG(r.r)).map(r=>r.g)]);if(S.gs)s.add(S.gs);return[...s].filter(n=>n>0).sort((a,b)=>a-b)}
+function twsStrip(a){return(a||[]).map(q=>{if(!q)return q;const o={...q};delete o.ph;delete o.phc;delete o.phk;return o})}
+function twsHas(){return(S.tw2||[]).some(q=>q&&q.n)||(S.twx||[]).some(q=>q&&q.n)}
+function twsSave(g){if(g==null)return;S.twd=S.twd||{};if(!twsHas()){delete S.twd[g];return}S.twd[g]={at:Date.now(),tf:S.tf,tw2:twsStrip(S.tw2),twx:twsStrip(S.twx)}}
+function twsFromA(a){const P=(a.p||[]).map(e=>({e,u:0})),cnt={};P.forEach(({e})=>cnt[e.r]=(cnt[e.r]||0)+1);
+ const tf=`${cnt.Difensore||0}-${cnt.Centrocampista||0}-${cnt.Attaccante||0}`;if((cnt.Portiere||0)===1&&FM.includes(tf))S.tf=tf;
+ const R=SL(),out=R.map(()=>null),mk=e=>({n:e.n,...(e.f?{f:e.f}:{}),t:e.t||""});
+ R.forEach((r,i)=>{const p=P.find(p=>!p.u&&p.e.r===r);if(p){p.u=1;out[i]=mk(p.e)}});
+ P.filter(p=>!p.u).forEach(p=>{const i=out.findIndex(q=>!q);if(i>=0){p.u=1;out[i]=mk(p.e)}});
+ S.tw2=out.map(q=>q||{n:"",t:""});S.twx=(a.p||[]).map(e=>({...mk(e),r:e.r||"Attaccante"}))}
+function twsLoad(g){const d=(S.twd||{})[g],a=(S.twa||{})[g];
+ if(d&&(!a||(d.at||0)>=(a.at||0))){if(d.tf&&FM.includes(d.tf))S.tf=d.tf;const R=SL();S.tw2=R.map((r,i)=>d.tw2&&d.tw2[i]?{...d.tw2[i]}:{n:"",t:""});S.twx=(d.twx||[]).map(q=>({...q}));return"d"}
+ if(a){twsFromA(a);return"a"}S.tw2=SL().map(()=>({n:"",t:""}));S.twx=[];return""}
+function twsSwap(){if(!S.gs)return;if(S.twg==null){S.twg=S.gs;return}if(S.twg===S.gs)return;
+ twsSave(S.twg);S.twg=S.gs;TWSH=twsLoad(S.gs);
+ if(!TWSH&&kHAS(S.gs,"mar")){const g=S.gs;setTimeout(()=>{if(S.gs!==g||twsHas())return;try{twAssign(1);TWSH="c";twsUI()}catch(e){console.warn("tws",e)}},0)}save()}
+function twsGo(g){g=+g;if(!g||g===S.gs)return;S.gs=g;kApply();save();try{renderK()}catch(e){}renderTW();draw();toast(`Team of the week · giornata ${g}`+(TWSH==="a"?" (dall’archivio)":TWSH==="d"?" (la formazione che avevi lasciato)":""))}
+function twsUI(){const el=$("#twgs");if(!el)return;const g=S.gs,L=twsGL(),A=S.twa||{};
+ const opt=n=>{let w=null;try{w=wd(n)}catch(e){}const ra=w&&w.rvAdd&&w.rvAdd.length;return`<option value="${n}"${n===g?" selected":""}>Giornata ${n}${A[n]?" · ✓ registrata":""}${ra?" · con recupero":""}</option>`};
+ let w=null,open=[];try{w=wd(g)}catch(e){}try{open=rvOpen(g)}catch(e){}
+ const add=(w&&w.rvAdd)||[],sub=(w&&w.rvSub)||[],a=A[g],dt=t=>new Date(t).toLocaleDateString("it-IT",{day:"numeric",month:"short"}),i=L.indexOf(g);
+ const cur=(S.twv==="k"?(S.twx||[]):(S.tw2||[])).filter(q=>q&&q.n).map(q=>({q,k:twIFn(q)})).filter(o=>o.k);
+ const ln=[];
+ ln.push(a?`📚 Registrata il ${dt(a.at||Date.now())}${TWSH==="a"?" · formazione presa dall’archivio":""}`:`📚 Non ancora registrata: si registra quando scarichi la grafica.`);
+ add.forEach(({o})=>ln.push(`➕ Comprende il recupero <strong>${esc(o.h)} ${esc(rvResO(o))} ${esc(o.a)}</strong>${o.d?` (giocato ${esc(itD(o.d).toLowerCase())})`:""}: gol, cartellini e risultato contano qui.`));
+ sub.forEach(({o})=>ln.push(`➖ Il recupero <strong>${esc(o.h)} ${esc(rvResO(o))} ${esc(o.a)}</strong> giocato questa settimana conta nella giornata ${o.g}. <button class="btn pbx" data-tgo="${o.g}">Vai alla giornata ${o.g}</button>`));
+ open.forEach(o=>ln.push(`⏸ <strong>${esc(o.h)} – ${esc(o.a)}</strong>: ${rvResO(o)?"gol e cartellini del recupero da separare":"ancora da recuperare"} (sulla grafica resta la nota). <button class="btn pbx" data-tgk>Partite rinviate</button>`));
+ if(cur.length)ln.push(`▲ IN FORM: ${cur.map(o=>`<strong>${esc(twDN(o.q)||o.q.n)}</strong> ${o.k} di fila`).join(" · ")}`);
+ el.innerHTML=`<b>📅 Giornata del Team of the week</b><small>Scegli una giornata per rivedere o rifare la sua squadra: ogni giornata tiene la sua formazione. I recuperi tornano nella loro giornata.</small>
+ <div class="bar"><button class="btn" data-tgp="-1" aria-label="Giornata precedente"${i<=0?" disabled":""}>◀</button><select id="twgsel" aria-label="Giornata">${L.map(opt).join("")}</select><button class="btn" data-tgp="1" aria-label="Giornata successiva"${i<0||i>=L.length-1?" disabled":""}>▶</button>${add.length?`<button class="btn p" data-tgr>⟳ Rifai la formazione con i recuperi</button>`:""}</div>
+ ${ln.map(t=>`<div class="hint">${t}</div>`).join("")}${add.length&&!open.length?`<label class="tiel"><input type="checkbox" id="twrfn"${TWK().rfn!==0?" checked":""}> Nota sulla grafica: «* comprende il recupero giocato in seguito»</label>`:""}`}
+{const f0=renderTW;renderTW=function(){try{twsSwap()}catch(e){console.warn("tws",e)}const r=f0.apply(this,arguments);try{twsUI();const c=$("#twif");if(c)c.checked=TWK().ifc!==0;$$("#twr [data-ti]").forEach(el=>{const k=twIFn(S.tw2[+el.dataset.ti]);el.classList.toggle("tif",!!k);el.title=k?`IN FORM: nel Team of the week ${k} giornate di fila`:""})}catch(e){console.warn("tws",e)}return r}}
+/* nota sulla grafica quando la giornata comprende un recupero */
+function tieFoot(x,W,H,u,F,t){const f=(typeof LB!=="undefined"?LB:[]).find(b=>b.id==="ft"&&b.y0>H*.8),fs=Math.max(14,21*u),y=f?f.y0-10*u:H-22*u;x.save();x.font=`600 ${fs}px ${F}`;const tw=Math.min(W-60*u,x.measureText(t).width);
+ x.fillStyle="rgba(0,0,0,.6)";x.beginPath();x.roundRect(W/2-tw/2-14*u,y-fs*1.05,tw+28*u,fs*1.5,fs*.75);x.fill();x.textAlign="center";x.textBaseline="alphabetic";x.fillStyle=rgba(S.sty.tx,.92);x.fillText(t,W/2,y-fs*.12,W-60*u);x.restore()}
+{const f0=rvFoot;rvFoot=function(x,W,H,u,F,T){const r=f0.apply(this,arguments);try{if(T==="tw"&&TWK().rfn!==0&&S.gs&&!rvOpen(S.gs).length){const w=wd(S.gs),n=w&&w.rvAdd?w.rvAdd.length:0;if(n)tieFoot(x,W,H,u,F,n===1?"* comprende il recupero giocato in seguito":"* comprende i recuperi giocati in seguito")}}catch(e){}return r}}
+/* --- Team of the winter (campioni d'inverno): stessa grafica del Team of the season, dati a parte --- */
+function tieKey(){return fcKeys().find(k=>S.cdz&&S.cdz[k]&&/invern|winter|campion/i.test(S.cdz[k].n||""))||""}
+function tieAnd(){const t=new Set([...(S.cl||[]).map(e=>kHN(e.n)),...(S.cal||[]).flatMap(r=>[kHN(r.h),kHN(r.a)])]);t.delete("");const n=t.size;if(n>1)return n%2?n:n-1;const L=twsGL();return L.length?L[L.length-1]:1}
+function tieTo(){const o=S.tow||{};return +o.to||tieAnd()}
+{const f0=tosS;tosS=function(){if(S.toe!=="w")return f0();let o=S.tow;if(!o||typeof o!=="object")o=S.tow={};if(!o.cs)o.cs=tieKey()||"ice";const sv=S.tos;S.tos=o;try{return f0()}finally{S.tos=sv}}}
+function tieTwa(){const o=S.tow||{},fr=+o.fr||1,to=tieTo(),A=S.twa||{},r={};Object.keys(A).forEach(g=>{if(+g>=fr&&+g<=to)r[g]=A[g]});return r}
+function tieWith(f){if(S.toe!=="w")return f();const A=S.twa;S.twa=tieTwa();try{return f()}finally{S.twa=A}}
+{const f0=tosCnt;tosCnt=function(q){return tieWith(()=>f0(q))}}
+{const f0=tosPool;tosPool=function(){return tieWith(()=>f0())}}
+let TIEPC=null;
+function tiePool(){const o=S.tow||{},fr=+o.fr||1,to=tieTo(),A=S.twa||{},sig=JSON.stringify([fr,to,Object.entries(A).map(([g,a])=>g+":"+(a.at||0)+":"+(a.p||[]).length),JSON.stringify(S.mvp||{}).length,kGL().length,JSON.stringify(S.rv||{}).length]);
+ if(TIEPC&&TIEPC.sig===sig&&Date.now()-TIEPC.t<4000)return TIEPC.P;
+ const M={},inA=(g,q)=>!!(A[g]&&(A[g].p||[]).some(e=>tosSame(q,e))),isMv=(g,q)=>Object.values((S.mvp||{})[g]||{}).some(e=>e&&e.n&&twSame(q,e.n,e.sq));
+ Object.keys(A).map(Number).filter(g=>g>=fr&&g<=to).sort((a,b)=>a-b).forEach(g=>(A[g].p||[]).forEach(e=>{if(!e||!e.n)return;const k=fvK(e.f||e.n,"")+"|"+kHN(e.t||""),m=M[k]=M[k]||{n:e.n,f:e.f||"",t:e.t||"",gs:new Set(),rc:{},mvc:0,ifc:0,fv:0};if(m.gs.has(g))return;m.gs.add(g);if(e.r)m.rc[e.r]=(m.rc[e.r]||0)+1;if(e.f&&!m.f)m.f=e.f}));
+ const P=Object.values(M),B=FVP().b,FV={};for(let g=fr;g<=to;g++){try{FV[g]=fvCalc(g)||[]}catch(e){FV[g]=[]}}
+ P.forEach(m=>{const q={n:m.n,f:m.f,t:m.t};m.c=m.gs.size;m.r=rlGet(m.f||m.n,m.t)||(Object.entries(m.rc).sort((a,b)=>b[1]-a[1])[0]||[""])[0];
+  m.gs.forEach(g=>{if(isMv(g,q))m.mvc++;if(inA(g-1,q))m.ifc++});
+  for(let g=fr;g<=to;g++){const e=FV[g].find(e=>twSame(q,e.n,e.sq));m.fv+=e?e.v:m.gs.has(g)?B:0}m.fv=Math.round(m.fv*100)/100});
+ P.sort((a,b)=>(b.mvc>0)-(a.mvc>0)||(b.ifc>0)-(a.ifc>0)||b.c-a.c||b.fv-a.fv||String(a.n).localeCompare(String(b.n)));
+ TIEPC={sig,t:Date.now(),P};return P}
+function tieAuto(){const o=tosS(),P=tiePool(),fr=+o.fr||1,to=tieTo();if(!P.length)return alert(`Nell’archivio non ci sono Team of the week tra la giornata ${fr} e la ${to}.\n\nL’archivio si riempie quando scarichi il Team of the week (o lo aggiungi al Best of).`);
+ if(o.p.some(q=>q.n)&&!confirm("Rifaccio il Team of the winter in automatico?\n\nPrima chi ha avuto carte MVP, poi chi ha avuto carte IN FORM, poi chi è entrato più volte nel Team of the week (a pari merito vale il fantavoto).\nI giocatori scelti a mano si perdono."))return;
+ const R=tosSL(),used=new Set(),out=R.map(()=>null),fb=[];
+ R.forEach((r,i)=>{const m=P.find(m=>!used.has(m)&&m.r===r);if(m){used.add(m);out[i]=m}});
+ R.forEach((r,i)=>{if(out[i]||r==="Portiere")return;const m=P.find(m=>!used.has(m)&&m.r!=="Portiere");if(m){used.add(m);out[i]=m;fb.push(`${m.f?twName(m.f):m.n} come ${FCR[r]}`)}});
+ const k=tieKey();if(k)o.cs=k;o.p=out.map(m=>m?{n:m.f?twName(m.f):m.n,...(m.f?{f:m.f}:{}),t:m.t||""}:{n:"",t:""});tosFill();tosUI();save();draw();cm();
+ const miss=R.filter((r,i)=>!out[i]).map(r=>FCR[r]);toast(miss.length?"Fatto. Mancano: "+[...new Set(miss)].join(", ")+" (scrivili a mano)":fb.length?"Fatto. Fuori ruolo: "+fb.join(", "):"Team of the winter composto: MVP, IN FORM, presenze")}
+{const f0=tosAuto;tosAuto=function(){return S.toe==="w"?tieAuto():f0.apply(this,arguments)}}
+{const f0=tosCards;tosCards=function(){const A=f0();if(S.toe!=="w"||tosS().chips===0)return A;const P=tiePool(),o=tosS();return A.map((c,i)=>{const q=o.p[i];if(!q||!q.n)return c;const m=P.find(m=>tosSame(q,m));return m?{...c,wmv:m.mvc,wif:m.ifc}:c})}}
+{const f0=tosTitle;tosTitle=function(){f0.apply(this,arguments);if(S.toe==="w"){$("#gs").value="OF THE WINTER";draw();save()}}}
+{const f0=tosCapt;tosCapt=function(){if(S.toe!=="w")return f0();const o=tosS(),A=o.p.filter(q=>q.n);if(!A.length)return"Ecco il Team of the winter: i campioni d’inverno! Chi sono stati i migliori del girone d’andata secondo voi?";
+ const PL=tiePool(),f=q=>PL.find(m=>tosSame(q,m))||{},mv=A.filter(q=>f(q).mvc).length,fi=A.filter(q=>f(q).ifc).length;
+ return`❄ Ecco il Team of the winter: i campioni d’inverno, dalla giornata ${+o.fr||1} alla ${tieTo()}.`+(mv||fi?" "+[mv?`${mv} ${mv===1?"ha":"hanno"} conquistato almeno una carta MVP`:"",fi?`${fi} almeno una carta IN FORM`:""].filter(Boolean).join(", ")+".":"")+P(["\n\nChi avreste messo voi? Ditelo nei commenti 👇","\n\nSiete d’accordo? Chi manca secondo voi?"])}}
+/* --- slide 2: carte speciali MOMENTS (ha segnato ma la sua squadra ha perso) --- */
+let TOMC=null;
+function tomRange(){if(S.toe==="w")return[+(S.tow||{}).fr||1,tieTo()];const L=twsGL();return[1,L.length?L[L.length-1]:0]}
+function tomAll(){const[fr,to]=tomRange(),sig=JSON.stringify([fr,to,kGL().length,JSON.stringify(S.rv||{}).length,(S.cal||[]).length,S.res||""]);if(TOMC&&TOMC.sig===sig&&Date.now()-TOMC.t<4000)return TOMC.L;
+ const L=[];for(let g=fr;g<=to;g++){let w=null,txt="";try{w=wd(g);txt=kEff(g)||""}catch(e){}if(!w)continue;
+  parseRes(txt).forEach(m=>[[m.hn,m.h,m.a],[m.an,m.a,m.h]].forEach(([T,f,a])=>{if(f>=a)return;w.mar.filter(e=>rvEq(e.sq,T)).forEach(e=>{if(!(e.w>0))return;const k=g+"|"+fvK(e.n,e.sq);if(L.some(z=>z.k===k))return;L.push({k,g,n:e.n,sq:e.sq,gl:Math.min(e.w,f),f,a,res:`${m.hn} ${m.h}-${m.a} ${m.an}`})})}))}
+ L.sort((p,q)=>q.gl-p.gl||(p.a-p.f)-(q.a-q.f)||p.g-q.g);TOMC={sig,t:Date.now(),L};return L}
+function tomL(){const o=tosS(),L=tomAll(),two=L.filter(e=>e.gl>=2).slice(0,4),sel=new Set(Array.isArray(o.mx)?o.mx:(two.length?two:L.slice(0,2)).map(e=>e.k));let need=0;
+ const R=L.map(e=>{const q={n:twName(e.n),f:e.n,t:e.sq},k=phFind(q),ph=k&&S.raw?S.raw[k]||"":"";if(k&&!ph)need=1;return{...e,on:sel.has(e.k),ph,pc:!!(k&&S.phm&&S.phm[k]&&S.phm[k].c)}});
+ if(need&&typeof phNeed==="function")phNeed();return R}
+function tomv(x,W,H,y0,m,F){const u=W/1080,o=tosS(),st=S.sty,A=tomL().filter(e=>e.on).slice(0,6),key=o.mcs&&fcKeys().includes(o.mcs)?o.mcs:"moments",K=fcSt(key),ar=K.ar,wd=K.wd||1,w=W-2*m,h=H-y0-70*u;
+ x.save();x.textAlign="center";x.textBaseline="alphabetic";const t1=String(o.mt||"MOMENTS").toUpperCase(),t2=o.ms!=null?String(o.ms):"Hanno segnato anche quando la squadra perdeva";
+ let fs=Math.min(92*u,h*.09);x.font=`800 ${fs}px ${F}`;while(x.measureText(t1).width>w&&fs>20*u){fs-=2*u;x.font=`800 ${fs}px ${F}`}x.fillStyle=st.ac;x.fillText(t1,W/2,y0+fs);let yy=y0+fs+12*u;
+ if(t2.trim()){const f2=Math.min(30*u,fs*.42);x.font=`600 ${f2}px ${F}`;x.fillStyle=rgba(st.tx,.82);x.fillText(t2,W/2,yy+f2,w);yy+=f2+22*u}
+ if(!A.length){x.fillStyle=rgba(st.tx,.7);x.font=`600 ${34*u}px ${F}`;x.fillText("Scegli le carte MOMENTS nel pannello",W/2,yy+(y0+h-yy)/2,w);x.restore();return}
+ const cap=78*u,gp=26*u,ah=y0+h-yy,n=A.length;let B={cw:0};for(let c=1;c<=Math.min(n,3);c++){const rows=Math.ceil(n/c),cw=Math.min((w-gp*(c-1))/c,((ah-gp*(rows-1))/rows-cap)/ar*wd,w*.46);if(cw>B.cw)B={c,rows,cw}}
+ const{c,rows,cw}=B,ch=cw/wd*ar,top=yy+Math.max(0,(ah-(rows*(ch+cap)+(rows-1)*gp))/2);
+ A.forEach((e,j)=>{const row=Math.floor(j/c),inr=Math.min(c,n-row*c),col=j-row*c,X=W/2-(inr*cw+(inr-1)*gp)/2+col*(cw+gp),Y=top+row*(ch+cap+gp),q={n:twName(e.n),f:e.n,t:e.sq};
+  fcDraw(x,X,Y,cw,{ck:"",n:twDN(q)||e.n,t:e.sq,r:FCR[rlGet(e.n,e.sq)]||"",ph:e.ph,pc:e.pc,g:e.gl,mv:0,cs:false,gc:0,mom:1},key);
+  x.textAlign="center";x.textBaseline="alphabetic";const f1=Math.max(16*u,Math.min(28*u,cw*.085));x.font=`700 ${f1}px ${F}`;x.fillStyle=st.tx;x.fillText(`Giornata ${e.g} · ${e.gl} ${e.gl===1?"gol":"gol"}`,X+cw/2,Y+ch+f1+12*u,cw*1.1);
+  x.font=`600 ${f1*.8}px ${F}`;x.fillStyle=rgba(st.tx,.78);x.fillText(e.res,X+cw/2,Y+ch+f1*2.05+16*u,cw*1.1)});
+ x.restore()}
+{const f0=tosv;tosv=function(x,W,H,y0,m,F){if((S.tosi||0)===1&&tosS().m2){try{return tomv(x,W,H,y0,m,F)}catch(e){console.warn("moments",e)}}return f0.apply(this,arguments)}}
+async function tomZip(){const o=tosS(),keep=S.tosi||0,fl=[],cv=$("#cv"),nm=S.toe==="w"?"Team_of_the_winter":"Team_of_the_season";toast("Preparo le 2 slide…");
+ const ph=[...tosCards().map(c=>c.ph),...tomL().filter(e=>e.on).map(e=>e.ph)].filter(Boolean);for(let t=0;t<20&&!ph.every(s=>im(s));t++)await new Promise(r=>setTimeout(r,100));
+ try{for(const i of[0,1]){S.tosi=i;EXP=1;draw();const b=await new Promise(r=>cv.toBlob(r,"image/png"));fl.push({n:`${nm}_${i+1}.png`,d:new Uint8Array(await b.arrayBuffer())})}}finally{S.tosi=keep;EXP=0;draw()}
+ const a=document.createElement("a");a.href=URL.createObjectURL(zipMk(fl));a.download=nm+".zip";a.click();toast("Scaricate 2 slide (.zip): caricale insieme come carosello")}
+/* --- pannelli --- */
+function tieUI(){const el=$("#tiew");if(!el)return;const W=S.toe==="w",o=tosS();
+ $$("#toed [data-toe]").forEach(b=>b.classList.toggle("on",(b.dataset.toe==="w")===W));
+ {const c=$("#tosw > .card"),b=c&&c.querySelector("b"),s=c&&c.querySelector("small");if(b)b.textContent=W?"❄ Team of the winter":"Team of the season";if(s)s.textContent=W?"I campioni d’inverno. Sulla carta, al posto dei gol, il numero di volte nel Team of the week (nelle giornate scelte qui sotto).":"I migliori della stagione. Sulla carta, al posto dei gol, c’è il numero di volte in cui il giocatore è entrato nel Team of the week."}
+ let h="";
+ if(W){const P=tiePool(),mx=Math.max(tieAnd(),...twsGL(),1),fr=+o.fr||1,to=tieTo(),sel=(id,v,lo)=>`<select id="${id}">${Array.from({length:mx},(_,i)=>i+1).filter(n=>n>=lo).map(n=>`<option${n===v?" selected":""}>${n}</option>`).join("")}</select>`;
+  h+=`<div class="card tiec"><b>❄ Campioni d’inverno</b><small>⚡ Componi in automatico mette prima chi ha avuto carte MVP, poi chi ha avuto carte IN FORM, poi chi è entrato più volte nel Team of the week (a pari merito vale il fantavoto). A tutti la stessa carta: ${tieKey()?`uso «${esc(fcNm(tieKey()))}»`:"scegli la tua in “Stile delle carte” (se nel nome c’è «inverno» la prendo da sola)"}.</small>
+  <div class="g3" style="grid-template-columns:1fr 1fr;align-items:end"><div><label for="tiefr">Dalla giornata</label>${sel("tiefr",fr,1)}</div><div><label for="tieto">Alla giornata</label>${sel("tieto",to,fr)}</div></div>
+  <label class="tiel"><input type="checkbox" id="tiech"${o.chips!==0?" checked":""}> Sulle carte: ★ MVP e ▲ IN FORM conquistati</label>
+  ${P.length?`<div class="tierk">${P.slice(0,14).map((m,i)=>{const q={n:m.n,f:m.f,t:m.t},inT=o.p.some(p=>p.n&&tosSame(p,{n:m.n,f:m.f,t:m.t}));return`<div class="tier${inT?" in":""}"><span>${i+1}</span><b>${esc(m.f?twName(m.f):m.n)}</b><span class="tiebd">${m.mvc?`★ MVP×${m.mvc} `:""}${m.ifc?`▲ IF×${m.ifc}`:""}</span><small>${esc(m.t||"")} · ${FCR[m.r]||"ruolo?"} · ${m.c} TOTW · fantavoto ${esc(fvF(m.fv))}</small></div>`}).join("")}</div>`:`<div class="hint">Nessun Team of the week registrato tra la giornata ${fr} e la ${to}.</div>`}</div>`}
+ h+=`<div class="card tiec"><b>📸 Slide 2 · carte speciali</b><small>Seconda slide del post (carosello Instagram): la carta MOMENTS incornicia chi ha segnato anche quando la sua squadra perdeva.</small><label class="tiel"><input type="checkbox" id="tom2"${o.m2?" checked":""}> Aggiungi la seconda slide</label>`;
+ if(o.m2){const L=tomL(),i=S.tosi||0,mk=o.mcs||"moments";
+  h+=`<div class="tabs" id="tomsl"><button data-tosi="0"${i===0?' class="on"':""}>Slide 1 · squadra</button><button data-tosi="1"${i===1?' class="on"':""}>Slide 2 · MOMENTS</button></div>
+  <div class="g3" style="align-items:end"><div><label for="tomt">Titolo</label><input id="tomt" value="${esc(o.mt||"")}" placeholder="MOMENTS"></div><div><label for="toms">Sottotitolo</label><input id="toms" value="${esc(o.ms!=null?o.ms:"Hanno segnato anche quando la squadra perdeva")}"></div><div><label for="tomcs">Carta MOMENTS</label><select id="tomcs">${fcKeys().map(k=>`<option value="${k}"${k===mk?" selected":""}>${esc(fcNm(k))}${S.cdz&&S.cdz[k]?" ✎":""}</option>`).join("")}</select></div></div>
+  ${L.length?`<div class="tomlist">${L.slice(0,24).map(e=>`<label class="tomr"><input type="checkbox" data-tomk="${esc(e.k)}"${e.on?" checked":""}><span><b>${esc(twName(e.n))}</b><small>${esc(e.sq)} · giornata ${e.g} · ${e.gl} ${e.gl===1?"gol":"gol"} · ${esc(e.res)}${e.ph?" · ✓ foto":""}</small></span></label>`).join("")}</div><div class="hint">Al massimo 6 carte. Le foto sono quelle già caricate per il giocatore.</div>`:`<div class="hint">Nessun giocatore ha segnato in una partita persa${W?` tra la giornata ${+o.fr||1} e la ${tieTo()}`:""}.</div>`}
+  <div class="bar" style="margin:10px 0 0"><button class="btn p" id="tomz">⬇ Scarica le 2 slide (.zip)</button></div>`}
+ el.innerHTML=h+"</div>"}
+{const f0=tosUI;tosUI=function(){const r=f0.apply(this,arguments);try{const w=$("#tosw");if(w&&w.style.display!=="none")tieUI()}catch(e){console.warn("winter",e)}return r}}
+function tieEd(v){if((S.toe==="w")===(v==="w"))return;const gh=$("#gh"),gs=$("#gs");S.toe=v==="w"?"w":undefined;S.tosi=0;
+ if(v==="w"){if(gs.value.trim()==="OF THE SEASON")gs.value="OF THE WINTER";if(/^team of the season$/i.test(gh.value.trim()))gh.value="Team of the winter"}else{if(gs.value.trim()==="OF THE WINTER")gs.value="OF THE SEASON";if(/^team of the winter$/i.test(gh.value.trim()))gh.value="Team of the season"}
+ tosUI();draw();save();cm()}
+if($("#tosw")){
+ $("#tosw").insertAdjacentHTML("afterbegin",`<div class="tabs" id="toed" role="tablist"><button data-toe="s">Team of the season</button><button data-toe="w">❄ Team of the winter</button></div>`);
+ $("#tosh").insertAdjacentHTML("afterend",`<div id="tiew"></div>`);
+ $("#toed").addEventListener("click",e=>{const b=e.target.closest("[data-toe]");if(b)tieEd(b.dataset.toe)});
+ const tw=$("#tiew");
+ tw.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.tosi!=null){S.tosi=+b.dataset.tosi;tieUI();draw();return}if(b.id==="tomz")tomZip()});
+ tw.addEventListener("change",e=>{const t=e.target,o=tosS();
+  if(t.id==="tiefr"||t.id==="tieto"){const v=+t.value;if(t.id==="tiefr"){o.fr=v;if(tieTo()<v)o.to=v}else o.to=v;TIEPC=null;TOMC=null;tosUI();draw();save();cm();return}
+  if(t.id==="tiech"){o.chips=t.checked?1:0;draw();save();cm();return}
+  if(t.id==="tom2"){o.m2=t.checked?1:0;if(!o.m2)S.tosi=0;tieUI();draw();save();cm();return}
+  if(t.id==="tomcs"){o.mcs=t.value;draw();save();cm();return}
+  if(t.dataset.tomk){const L=tomL();if(!Array.isArray(o.mx))o.mx=L.filter(e=>e.on).map(e=>e.k);const k=t.dataset.tomk;if(t.checked){if(o.mx.length>=6){t.checked=false;return toast("Al massimo 6 carte MOMENTS")}if(!o.mx.includes(k))o.mx.push(k)}else o.mx=o.mx.filter(z=>z!==k);if(S.tosi!==1)S.tosi=1;tieUI();draw();save();cm()}});
+ tw.addEventListener("input",e=>{const t=e.target,o=tosS();if(t.id==="tomt"){o.mt=t.value;draw();save()}else if(t.id==="toms"){o.ms=t.value;draw();save()}});
+}
+if($("#twp")){
+ $("#twp").insertAdjacentHTML("afterbegin",`<div id="twgs" class="card"></div>`);
+ {const g=$("#twgc"),l=g&&g.closest("label");if(l)l.insertAdjacentHTML("afterend",`<label style="display:flex;gap:8px;align-items:center;color:var(--fg)"><input type="checkbox" id="twif"> Carta IN FORM per chi è nel Team of the week 2 o più giornate di fila</label>`)}
+ {const m=$("#twms");if(m)m.parentElement.insertAdjacentHTML("afterend",`<div><label for="twis">Stile per gli IN FORM</label><select id="twis"></select></div>`)}
+ $("#twgs").addEventListener("change",e=>{const t=e.target;if(t.id==="twgsel")twsGo(t.value);else if(t.id==="twrfn"){S.twk={...TWK(),rfn:t.checked?1:0};save();draw();cm()}});
+ $("#twgs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.tgp){const L=twsGL(),i=L.indexOf(S.gs),n=L[i+ +d.tgp];if(n)twsGo(n);return}
+  if(d.tgo){twsGo(d.tgo);return}
+  if(d.tgk!=null){go("k");setTimeout(()=>{const k=$("#krv");if(k)k.scrollIntoView({behavior:"smooth",block:"start"})},250);return}
+  if(d.tgr!=null){if(!confirm(`Rifaccio il Team of the week della giornata ${S.gs} con i dati aggiornati (recuperi compresi)?\n\nLa formazione attuale di questa giornata viene sostituita.`))return;twAssign(1);toast(`Giornata ${S.gs}: formazione rifatta con i recuperi. Scaricala per aggiornare l’archivio.`)}});
+ {const c=$("#twif");if(c)c.addEventListener("change",()=>{S.twk={...TWK(),ifc:c.checked?1:0};renderTW();save();draw();cm()})}
+ {const s=$("#twis");if(s)s.addEventListener("change",()=>{S.twk={...TWK(),ifs:s.value};save();draw();cm()})}
+}
+
 [kApply,TBU,renderK,week,tipi,sty,()=>renderGt(),renderTW,()=>sync(true),renderB,renderGal,renderCP,draw,cm].forEach(f=>{try{f()}catch(e){console.error("avvio:",e)}});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
