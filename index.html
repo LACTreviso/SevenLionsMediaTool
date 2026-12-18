@@ -2658,18 +2658,30 @@ function metOf(k,c){if(k==="cus"){c=/^#[0-9a-f]{6}$/i.test(c||"")?c:"#2f7bff";re
 const TXM={oro:"oro",chm:"cha",arg:"arg",bro:"bro",ste:"acc",ros:"ros",mcu:"cus"};
 function fxOf(l){if(l&&l.fx!=null)return l.fx;return l&&l.k==="tt"&&BS(gT())==="tw"?"oro":""}
 let FXC=null;const fxCv=(w,h)=>{const c=FXC||(FXC=document.createElement("canvas"));c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
+/* ---- metallo delle scritte: rilievo arrotondato (mappa d'altezza), riflessi a bande come il cromo, bordo a tubo, canale scuro, luce e brillantezza. Il risultato resta in cache per testo/font/metallo ---- */
+const FXMC=new Map();
+function fxPal(M){const g=M.g.map(a=>a[1]),mx=(a,b,f)=>bgMix(a,b,f),hz=mx(g[5],M.rim,.45);
+ return[[0,g[1]],[.18,mx(g[0],"#ffffff",.5)],[.34,g[1]],[.42,g[2]],[.48,hz],[.6,mx(g[5],M.rim,.15)],[.68,g[4]],[.76,g[3]],[.86,mx(g[0],"#ffffff",.5)],[.94,g[0]],[1,g[2]]]}
+function fxMetalCv(t,font,fs,M,key){let c=FXMC.get(key);if(c)return c;
+ const m0=document.createElement("canvas").getContext("2d");m0.font=font;const mm=m0.measureText(t),w=mm.width,asc=mm.actualBoundingBoxAscent||fs*.75,dsc=mm.actualBoundingBoxDescent||fs*.2,p=Math.ceil(fs*.12),W=Math.ceil(w+2*p),H=Math.ceil(asc+dsc+2*p);
+ c=document.createElement("canvas");c.width=W;c.height=H;const q=c.getContext("2d",{willReadFrequently:true});q.font=font;q.textAlign="left";q.textBaseline="alphabetic";q.fillStyle="#fff";q.fillText(t,p,p+asc);
+ const D=q.getImageData(0,0,W,H),d=D.data,n=W*H,A=new Float32Array(n);for(let i=0;i<n;i++)A[i]=d[i*4+3]/255;
+ const r=Math.max(1,Math.round(fs*.03)),bl=(S0,r)=>{const T=new Float32Array(n),O=new Float32Array(n),k=2*r+1;for(let y=0;y<H;y++){let s=0;const o=y*W;for(let x=-r;x<=r;x++)s+=S0[o+Math.min(W-1,Math.max(0,x))];for(let x=0;x<W;x++){T[o+x]=s/k;s+=S0[o+Math.min(W-1,x+r+1)]-S0[o+Math.max(0,x-r)]}}
+  for(let x=0;x<W;x++){let s=0;for(let y=-r;y<=r;y++)s+=T[Math.min(H-1,Math.max(0,y))*W+x];for(let y=0;y<H;y++){O[y*W+x]=s/k;s+=T[Math.min(H-1,y+r+1)*W+x]-T[Math.max(0,y-r)*W+x]}}return O};
+ const Hh=bl(bl(A,r),r),hx=x=>[parseInt(x.slice(1,3),16),parseInt(x.slice(3,5),16),parseInt(x.slice(5,7),16)],G=fxPal(M).map(([o,cc])=>[o,hx(cc)]),LUT=new Float32Array(256*3);
+ for(let i=0;i<256;i++){const tt=i/255;let j=1;while(j<G.length-1&&G[j][0]<tt)j++;const a=G[j-1],b=G[j],f=Math.max(0,Math.min(1,(tt-a[0])/((b[0]-a[0])||1)));for(let ch=0;ch<3;ch++)LUT[i*3+ch]=a[1][ch]*(1-f)+b[1][ch]*f}
+ const K=r*2.6,y0=p,y1=p+asc+dsc,Lx=-.38,Ly=-.72,Lz=.58,ll=Math.hypot(Lx,Ly,Lz),lx=Lx/ll,ly=Ly/ll,lz=Lz/ll,hl=Math.hypot(lx,ly,lz+1),hx2=lx/hl,hy=ly/hl,hz=(lz+1)/hl;
+ for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x,a=A[i];if(a<=.004)continue;
+  const gx=(Hh[i+1]-Hh[i-1])*K,gy=(Hh[i+W]-Hh[i-W])*K,nl=Math.sqrt(gx*gx+gy*gy+1),nx=-gx/nl,ny=-gy/nl,nz=1/nl;
+  let v=(y-y0)/(y1-y0)+.22*ny+.06*nx;v=v<0?0:v>1?1:v;const li=Math.round(v*255)*3,df=.8+.34*(nx*lx+ny*ly+nz*lz),sp=Math.pow(Math.max(0,nx*hx2+ny*hy+nz*hz),26)*.9,ed=Math.min(1,Hh[i]*1.9);
+  const hh=Hh[i],cn=1-.5*Math.exp(-(((hh-.78)/.05)**2)),tb=.38*Math.exp(-(((hh-.58)/.06)**2))*(.7+.6*Math.max(0,-ny));for(let ch=0;ch<3;ch++){const v2=LUT[li+ch]*df*(.6+.4*ed)*cn+255*(sp+tb);d[i*4+ch]=v2<0?0:v2>255?255:v2}}
+ q.putImageData(D,0,0);c._p=p;c._asc=asc;if(FXMC.size>24)FXMC.delete(FXMC.keys().next().value);FXMC.set(key,c);return c}
+function fxMetal(x,t,X,Y,M,fs,L,top,key){const c=fxMetalCv(t,x.font,fs,M,key),p=c._p;
+ x.save();x.shadowColor="rgba(0,0,0,.75)";x.shadowBlur=fs*.12;x.shadowOffsetY=fs*.05;x.strokeStyle=bgMix(M.rim,"#000000",.5);x.lineWidth=Math.max(2,fs*.03);x.strokeText(t,X,Y);x.restore();
+ x.drawImage(c,L-p,top-p)}
+const FXCHA={g:[[0,"#fffaf0"],[.22,"#efe2b4"],[.48,"#c2a865"],[.6,"#e6d39c"],[.8,"#a68a48"],[1,"#6e5a2a"]],rim:"#2b2210",inn:"#dcc68e",hl:"rgba(255,250,235,.55)"};
 function fxText(x,t,X,Y,fx,fs,col){if(!fx||!t){x.fillText(t,X,Y);return}const m=x.measureText(t),w=m.width,asc=m.actualBoundingBoxAscent||fs*.75,dsc=m.actualBoundingBoxDescent||fs*.2,al=x.textAlign,L=al==="center"?X-w/2:al==="right"||al==="end"?X-w:X,top=Y-asc,bot=Y+dsc,ac=S.sty&&S.sty.ac||"#2f7bff";x.save();x.lineJoin="round";x.miterLimit=2;
- if(TXM[fx]){const M=metOf(TXM[fx],col),G=M.g;
-  x.save();x.shadowColor="rgba(0,0,0,.6)";x.shadowBlur=fs*.12;x.shadowOffsetY=fs*.06;x.strokeStyle=M.rim;x.lineWidth=Math.max(2,fs*.1);x.strokeText(t,X,Y);x.restore();
-  x.strokeStyle=M.inn;x.lineWidth=Math.max(1.5,fs*.045);x.strokeText(t,X,Y);const g=x.createLinearGradient(0,top,0,bot);G.forEach(([o,c])=>g.addColorStop(o,c));x.fillStyle=g;x.fillText(t,X,Y);
-  const p=Math.ceil(fs*.1),c=fxCv(w+2*p,asc+dsc+2*p),q=c.getContext("2d");q.clearRect(0,0,c.width,c.height);q.font=x.font;q.textAlign="left";q.textBaseline="alphabetic";q.fillStyle="#fff";q.fillText(t,p,p+asc);q.globalCompositeOperation="source-in";const s=q.createLinearGradient(0,0,c.width,c.height*1.6);
-  [[0,0],[.4,0],[.47,.8],[.53,0],[1,0]].forEach(([o,a])=>s.addColorStop(o,`rgba(255,255,255,${a})`));q.fillStyle=s;q.fillRect(0,0,c.width,c.height);q.globalCompositeOperation="source-over";x.globalAlpha*=.75;x.drawImage(c,L-p,top-p);
-  x.globalAlpha/=.75;x.strokeStyle=M.hl;x.lineWidth=Math.max(1,fs*.012);x.strokeText(t,X,Y)}
- else if(fx==="cha"){const o=Math.max(1,fs*.014),g=x.createLinearGradient(0,top,0,bot);[[0,"#fffaf0"],[.22,"#efe2b4"],[.48,"#c2a865"],[.6,"#e6d39c"],[.8,"#a68a48"],[1,"#6e5a2a"]].forEach(([p,c])=>g.addColorStop(p,c));
-  x.save();x.shadowColor="rgba(0,0,0,.5)";x.shadowBlur=fs*.06;x.shadowOffsetX=fs*.025;x.shadowOffsetY=fs*.04;x.fillStyle="#4a3b17";x.fillText(t,X+o,Y+o);x.restore();
-  x.fillStyle="#fffbe8";x.fillText(t,X-o,Y-o);x.fillStyle="#5c4a1e";x.fillText(t,X+o*.7,Y+o*.7);x.fillStyle=g;x.fillText(t,X,Y);
-  const p=Math.ceil(fs*.1),c=fxCv(w+2*p,asc+dsc+2*p),q=c.getContext("2d");q.clearRect(0,0,c.width,c.height);q.font=x.font;q.textAlign="left";q.textBaseline="alphabetic";q.fillStyle="#fff";q.fillText(t,p,p+asc);q.globalCompositeOperation="source-in";const s=q.createLinearGradient(0,0,c.width*.6,c.height);
-  [[0,0],[.3,.0],[.42,.55],[.5,0],[1,0]].forEach(([oo,a])=>s.addColorStop(oo,`rgba(255,255,240,${a})`));q.fillStyle=s;q.fillRect(0,0,c.width,c.height);x.globalAlpha*=.6;x.drawImage(c,L-p,top-p)}
+ if(TXM[fx]||fx==="cha"){const M=fx==="cha"?FXCHA:metOf(TXM[fx],col);fxMetal(x,t,X,Y,M,fs,L,top,[t,x.font,fx,fx==="mcu"?col:"",Math.round(fs)].join("|"))}
  else if(fx==="neon"){x.shadowColor=ac;x.shadowBlur=fs*.45;x.fillStyle=col;x.fillText(t,X,Y);x.shadowBlur=fs*.18;x.fillText(t,X,Y);x.shadowBlur=0;x.fillText(t,X,Y)}
  else if(fx==="3d"){const d=Math.max(2,Math.round(fs*.07)),dk=bgMix(ac,"#000000",.45);x.fillStyle=dk;for(let i=d;i>0;i--)x.fillText(t,X+i*.6,Y+i);x.fillStyle=col;x.fillText(t,X,Y);x.strokeStyle="rgba(0,0,0,.25)";x.lineWidth=Math.max(1,fs*.012);x.strokeText(t,X,Y)}
  else if(fx==="out"){x.strokeStyle=col;x.lineWidth=Math.max(2,fs*.045);x.strokeText(t,X,Y)}
